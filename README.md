@@ -12,13 +12,6 @@
 - **图形界面**：基于 tkinter，无需命令行操作
 - **跨平台**：支持 Windows / macOS / Linux
 
-## 截图
-
-> 启动后的主界面：
-
-![screenshot](docs/screenshot.png)
-
-*（如果你还没有截图，运行程序后截一张放到 `docs/` 目录即可）*
 
 ## 安装
 
