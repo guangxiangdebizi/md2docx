@@ -64,11 +64,11 @@ This config matches the Windows checkout used for verification. Replace the exec
 {
   "mcpServers": {
     "md2docx": {
-      "command": "D:/Business/kuku-upgrade/md2docx/.venv/Scripts/md2docx-mcp.exe",
+      "command": "/path/to/md2docx/.venv/Scripts/md2docx-mcp.exe",
       "env": {
         "MCP_TRANSPORT": "stdio",
-        "INPUT_DIR": "D:/Business/kuku-upgrade/md2docx/docs/examples",
-        "OUTPUT_DIR": "D:/Business/kuku-upgrade/md2docx/output"
+        "INPUT_DIR": "/path/to/md2docx/docs/examples",
+        "OUTPUT_DIR": "/path/to/md2docx/output"
       }
     }
   }

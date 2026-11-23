@@ -64,11 +64,11 @@ CLI 在 stdout 返回 UTF-8 JSON，失败退出码为 1。`-o` 把产物复制�
 {
   "mcpServers": {
     "md2docx": {
-      "command": "D:/Business/kuku-upgrade/md2docx/.venv/Scripts/md2docx-mcp.exe",
+      "command": "/path/to/md2docx/.venv/Scripts/md2docx-mcp.exe",
       "env": {
         "MCP_TRANSPORT": "stdio",
-        "INPUT_DIR": "D:/Business/kuku-upgrade/md2docx/docs/examples",
-        "OUTPUT_DIR": "D:/Business/kuku-upgrade/md2docx/output"
+        "INPUT_DIR": "/path/to/md2docx/docs/examples",
+        "OUTPUT_DIR": "/path/to/md2docx/output"
       }
     }
   }
