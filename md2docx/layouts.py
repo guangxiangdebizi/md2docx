@@ -98,6 +98,27 @@ def available_font(candidates):
 
 
 def style_reference(doc, template):
+    # Without this setting Word uses legacy mode 12 and breaks mixed CJK runs.
+    compat = doc.settings.element.find(qn("w:compat"))
+    if compat is None:
+        compat = OxmlElement("w:compat")
+        doc.settings.element.append(compat)
+    mode = next((node for node in compat if node.get(qn("w:name")) == "compatibilityMode"), None)
+    if mode is None:
+        mode = OxmlElement("w:compatSetting")
+        compat.append(mode)
+    for name, value in (("name", "compatibilityMode"),
+                        ("uri", "http://schemas.microsoft.com/office/word"), ("val", "15")):
+        mode.set(qn(f"w:{name}"), value)
+    for style in doc.styles:
+        if style.type == WD_STYLE_TYPE.PARAGRAPH:
+            chinese_line_breaks(style.element.get_or_add_pPr())
+    for section in doc.sections:
+        grid = section._sectPr.find(qn("w:docGrid"))
+        if grid is None:
+            grid = OxmlElement("w:docGrid")
+            section._sectPr.append(grid)
+        grid.set(qn("w:type"), "default")
     identifier = template["id"]
     if identifier == "official":
         for name in ("Normal", "Body Text", "First Paragraph", "Compact"):
@@ -132,6 +153,15 @@ def field(paragraph, instruction):
     node = OxmlElement("w:fldSimple")
     node.set(qn("w:instr"), instruction)
     paragraph._p.append(node)
+
+
+def chinese_line_breaks(properties):
+    for name, value in (("kinsoku", "1"), ("overflowPunct", "1"), ("snapToGrid", "0")):
+        node = properties.find(qn(f"w:{name}"))
+        if node is None:
+            node = OxmlElement(f"w:{name}")
+            properties.append(node)
+        node.set(qn("w:val"), value)
 
 
 def layout_document(doc, template, metadata, depth):
@@ -231,3 +261,6 @@ def layout_document(doc, template, metadata, depth):
                 set_font(p.runs[0], template["body_font"], 9, color=template["color"])
     elif title:
         front(title, "Title")
+    # Cover metadata, TOC entries and table cells also need the same rules.
+    for paragraph in doc.element.body.xpath(".//w:p"):
+        chinese_line_breaks(paragraph.get_or_add_pPr())

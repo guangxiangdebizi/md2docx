@@ -40,6 +40,7 @@ def main():
             shutil.copyfile(result["artifacts"]["word"]["path"], target)
             doc = word.Documents.Open(str(target), ReadOnly=False, AddToRecentFiles=False)
             try:
+                assert doc.CompatibilityMode == 15, f"{identifier}: legacy Word layout mode"
                 doc.Fields.Update()
                 for toc in doc.TablesOfContents:
                     toc.Update()
@@ -53,8 +54,16 @@ def main():
                 pages = []
                 assert len(rendered) >= 2, f"{identifier}: example needs at least two pages"
                 for index, page in enumerate(rendered):
+                    for block in page.get_text("dict")["blocks"]:
+                        if block["type"] != 0:
+                            continue
+                        for line in block["lines"]:
+                            text = "".join(span["text"] for span in line["spans"]).strip()
+                            assert not text or text[0] not in "，。！？；：、）》】」』〕〉", (
+                                f"{identifier} page {index+1}: forbidden line-start punctuation: {text}"
+                            )
                     if index >= 2:
-                        break
+                        continue
                     destination = root / "docs" / f"{identifier}-page-{index+1}.png"
                     page.get_pixmap(matrix=pymupdf.Matrix(1.25, 1.25)).save(destination)
                     pages.append(str(destination.relative_to(root)))

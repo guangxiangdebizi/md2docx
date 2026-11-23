@@ -128,6 +128,21 @@ def test_custom_template_is_not_overwritten(source, tmp_path):
     doc.sections[0].header.paragraphs[0].text = "Institution header"
     doc.styles["Heading 1"].font.color.rgb = RGBColor.from_string("AA00AA")
     doc.styles["Normal"].font.name = "Courier New"
+    compat = doc.settings.element.find(qn("w:compat"))
+    mode = core.OxmlElement("w:compatSetting")
+    for name, value in (("name", "compatibilityMode"),
+                        ("uri", "http://schemas.microsoft.com/office/word"), ("val", "14")):
+        mode.set(qn(f"w:{name}"), value)
+    for old in compat.findall(qn("w:compatSetting")):
+        if old.get(qn("w:name")) == "compatibilityMode":
+            compat.remove(old)
+    compat.append(mode)
+    for name, value in (("kinsoku", "0"), ("overflowPunct", "0"), ("snapToGrid", "1")):
+        node = core.OxmlElement(f"w:{name}")
+        node.set(qn("w:val"), value)
+        doc.styles["Normal"].element.get_or_add_pPr().append(node)
+    grid = doc.sections[0]._sectPr.find(qn("w:docGrid"))
+    grid.set(qn("w:type"), "linesAndChars")
     doc.save(reference)
     result = core.markdown_to_docx(input_path=str(source), reference_docx=str(reference), output_dir=tmp_path / "out")
     converted = Document(result["artifacts"]["word"]["path"])
@@ -135,8 +150,46 @@ def test_custom_template_is_not_overwritten(source, tmp_path):
     assert converted.sections[0].header.paragraphs[0].text == "Institution header"
     assert str(converted.styles["Heading 1"].font.color.rgb) == "AA00AA"
     assert converted.styles["Normal"].font.name == "Courier New"
+    assert converted.settings.element.xpath("./w:compat/w:compatSetting[@w:name='compatibilityMode' and @w:val='14']")
+    for name, value in (("kinsoku", "0"), ("overflowPunct", "0"), ("snapToGrid", "1")):
+        assert converted.styles["Normal"].element.pPr.find(qn(f"w:{name}")).get(qn("w:val")) == value
+    assert converted.sections[0]._sectPr.find(qn("w:docGrid")).get(qn("w:type")) == "linesAndChars"
     assert not converted.tables[0]._tbl.tblPr.findall(qn("w:tblBorders"))
     assert result["template"] == "custom"
+
+
+@pytest.mark.parametrize("from_file", [False, True])
+def test_soft_breaks_join_without_changing_explicit_breaks(tmp_path, from_file):
+    markdown = (
+        "中文\n连续段落。\n\nEnglish\nwords stay together.\n\n"
+        "中英\nEnglish\n混排。\n\n中文**强调\n内容**继续。\n\n"
+        "第 $i$ 名学生\n的得分。\n\n显式  \n硬换行。\n\n"
+        "显式\\\n反斜杠换行。\n\n"
+        "> 引用\n> 连续。\n\n- 列表\n  连续。\n\n"
+        "脚注。[^1]\n\n[^1]: English\n    footnote.\n\n"
+        "```text\nfirst|line\nsecond line\n```\n"
+    )
+    if from_file:
+        source = tmp_path / "wrapped.md"
+        source.write_text(markdown, encoding="utf-8")
+        args = {"input_path": str(source)}
+    else:
+        args = {"markdown": markdown}
+    result = core.markdown_to_docx(**args, template="simple", output_dir=tmp_path / "out")
+    path = result["artifacts"]["word"]["path"]
+    paragraphs = [p.text for p in Document(path).paragraphs]
+    for expected in ("中文连续段落。", "English words stay together.", "中英 English 混排。",
+                     "中文强调内容继续。", "显式\n硬换行。", "显式\n反斜杠换行。", "引用连续。", "列表连续。"):
+        assert expected in paragraphs
+    # python-docx omits OMML text; check both sides and the editable math node.
+    assert "第  名学生的得分。" in paragraphs
+    document = xml(path)
+    assert len(document.xpath("//*[local-name()='oMath']")) == 1
+    assert len(document.xpath("//*[local-name()='br' and not(@*[local-name()='type'])]")) == 3
+    assert "first|line\nsecond line" in paragraphs
+    footnotes = xml(path, "word/footnotes.xml")
+    assert "English footnote." in "".join(footnotes.xpath("//*[local-name()='t']/text()"))
+    assert not footnotes.xpath("//*[local-name()='br']")
 
 
 def test_original_fixture_missing_then_complete(tmp_path):
@@ -227,6 +280,7 @@ word.DisplayAlerts = 0
 try:
     doc = word.Documents.Open(sys.argv[1], AddToRecentFiles=False)
     try:
+        assert doc.CompatibilityMode == 15
         assert doc.TablesOfContents.Count == 1
         doc.TablesOfContents(1).Update()
         doc.Repaginate()

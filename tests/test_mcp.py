@@ -35,14 +35,17 @@ async def exercise(client, http=False):
     failed = await client.call_tool("markdown_to_docx", {"markdown": "![x](missing.png)"})
     assert failed.is_error and failed.structured_content["error"]["code"] == "MISSING_ASSET"
     result = await client.call_tool("markdown_to_docx", {
-        "markdown": '# 结果\n\n公式 $x^2$。\n\n![图](loss.png)\n\n| a | b |\n|---|---|\n| 1 | −0.50% |',
+        "markdown": '# 结果\n\n公式 $x^2$。\n中文续行。\n\nEnglish\nwords.\n\n![图](loss.png)\n\n| a | b |\n|---|---|\n| 1 | −0.50% |',
         "assets": [{"name": "loss.png", "data_base64": image_data()}], "toc_depth": 0,
     })
     assert not result.is_error, result.content
     data = result.structured_content
     assert data["counts"]["editable_equations"] == 1
     word = data["artifacts"]["word"]
-    assert Document(word["path"]).tables[0].cell(1, 1).text == "−0.50%"
+    document = Document(word["path"])
+    assert document.tables[0].cell(1, 1).text == "−0.50%"
+    assert "English words." in [p.text for p in document.paragraphs]
+    assert any(p.text.endswith("。中文续行。") and not p._p.xpath(".//w:br") for p in document.paragraphs)
     if http:
         with urllib.request.urlopen(word["downloadUrl"], timeout=10) as response:
             content = response.read()

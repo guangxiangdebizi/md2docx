@@ -15,6 +15,14 @@ def test_real_genre_examples(template, tmp_path):
     doc = Document(result["artifacts"]["word"]["path"])
     paragraphs = "\n".join(p.text for p in doc.paragraphs)
     normal = doc.styles["Normal"]
+    assert doc.settings.element.xpath("./w:compat/w:compatSetting[@w:name='compatibilityMode' and @w:val='15']")
+    for paragraph in doc.element.body.xpath(".//w:p"):
+        for name, value in (("kinsoku", "1"), ("overflowPunct", "1"), ("snapToGrid", "0")):
+            assert paragraph.pPr.find(qn(f"w:{name}")).get(qn("w:val")) == value
+    for name in ("Normal", "Body Text", "First Paragraph", "Heading 1", "Title", "Image Caption"):
+        for option, value in (("kinsoku", "1"), ("overflowPunct", "1"), ("snapToGrid", "0")):
+            assert doc.styles[name].element.pPr.find(qn(f"w:{option}")).get(qn("w:val")) == value
+    assert all(s._sectPr.find(qn("w:docGrid")).get(qn("w:type")) == "default" for s in doc.sections)
     if template == "official":
         section = doc.sections[0]
         assert [round(getattr(section, side + "_margin").cm, 2) for side in ("top", "bottom", "left", "right")] == [3.7, 3.5, 2.8, 2.6]

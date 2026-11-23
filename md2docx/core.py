@@ -27,7 +27,7 @@ from PIL import Image
 
 from .layouts import available_font, layout_document, prepare, set_font, style_reference
 
-READER = "markdown+tex_math_dollars+footnotes+pipe_tables+implicit_figures-raw_html-raw_tex"
+READER = "markdown+east_asian_line_breaks+tex_math_dollars+footnotes+pipe_tables+implicit_figures-raw_html-raw_tex"
 MAX_MARKDOWN = 2 * 1024 * 1024
 MAX_ASSETS = 25 * 1024 * 1024
 MAX_DOCX = 100 * 1024 * 1024
@@ -167,10 +167,6 @@ def create_reference(target: Path, template: dict, work: Path):
         font(style, template["body_font"], template["size"])
         style.paragraph_format.line_spacing = template["line_spacing"]
         style.paragraph_format.space_after = Pt(6 if template["id"] != "official" else 0)
-        for name in ("kinsoku", "wordWrap"):
-            option = OxmlElement(f"w:{name}")
-            option.set(qn("w:val"), "true")
-            style.element.get_or_add_pPr().append(option)
     for index in range(1, 7):
         style = doc.styles[f"Heading {index}"]
         font(style, template["heading_font"], max(template["size"], 20 - index * 2))
@@ -325,6 +321,11 @@ def markdown_to_docx(
         ast_text, info = pandoc(["-f", READER, "-t", "json"], work, markdown)
         warnings.extend(info)
         ast = json.loads(ast_text)
+        # The reader removes CJK-to-CJK soft breaks; all others separate words.
+        # Leave explicit LineBreaks, code and math content untouched.
+        for node in walk(ast):
+            if node["t"] == "SoftBreak":
+                node["t"] = "Space"
         metadata = prepare(ast, template) if not reference_docx else {}
         # Metadata is content, never a way to inject Pandoc file/options settings.
         for key in ("bibliography", "csl", "include-before", "include-after", "header-includes", "reference-doc", "toc", "numbersections"):
