@@ -151,8 +151,8 @@ async def test_busy_and_concurrent_same_names(tmp_path, monkeypatch):
         ])
         paths = [r.structured_content["artifacts"]["word"]["path"] for r in results]
         assert paths[0] != paths[1]
-        assert Document(paths[0]).paragraphs[0].text == "First"
-        assert Document(paths[1]).paragraphs[0].text == "Second"
+        assert any(p.text == "First" and p.style.name == "Heading 1" for p in Document(paths[0]).paragraphs)
+        assert any(p.text == "Second" and p.style.name == "Heading 1" for p in Document(paths[1]).paragraphs)
         media = []
         for path in paths:
             with zipfile.ZipFile(path) as archive:

@@ -1,6 +1,6 @@
 [
-  {"id":"academic","name":"学术论文","version":1,"body_font":"宋体","heading_font":"黑体","size":12,"line_spacing":1.5,"margins_cm":[2.54,2.54,3.0,3.0],"toc_depth":3,"three_line":true,"color":"000000"},
-  {"id":"report","name":"工作报告","version":1,"body_font":"微软雅黑","heading_font":"微软雅黑","size":11,"line_spacing":1.3,"margins_cm":[2.3,2.3,2.5,2.5],"toc_depth":0,"three_line":false,"color":"194E78"},
-  {"id":"official","name":"公文","version":1,"body_font":"仿宋_GB2312","heading_font":"黑体","size":16,"line_spacing":1.5,"margins_cm":[3.7,3.5,2.8,2.6],"toc_depth":0,"three_line":true,"color":"000000"},
-  {"id":"simple","name":"简洁通用","version":1,"body_font":"宋体","heading_font":"黑体","size":11,"line_spacing":1.2,"margins_cm":[2.54,2.54,2.54,2.54],"toc_depth":0,"three_line":false,"color":"333333"}
+  {"id":"academic","name":"学术论文","version":2,"body_font":"宋体","heading_font":"黑体","size":12,"line_spacing":1.5,"margins_cm":[2.54,2.54,3.0,3.0],"toc_depth":0,"three_line":true,"color":"000000"},
+  {"id":"report","name":"工作报告","version":2,"body_font":"微软雅黑","heading_font":"微软雅黑","size":11,"line_spacing":1.3,"margins_cm":[2.3,2.3,2.5,2.5],"toc_depth":3,"three_line":false,"color":"194E78"},
+  {"id":"official","name":"公文","version":2,"body_font":"仿宋_GB2312","heading_font":"黑体","size":16,"line_spacing":1.5,"margins_cm":[3.7,3.5,2.8,2.6],"toc_depth":0,"three_line":true,"color":"000000"},
+  {"id":"simple","name":"简洁通用","version":2,"body_font":"微软雅黑","heading_font":"微软雅黑","size":11,"line_spacing":1.5,"margins_cm":[2.54,2.54,2.54,2.54],"toc_depth":0,"three_line":false,"color":"333333"}
 ]

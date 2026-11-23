@@ -70,7 +70,8 @@ def test_real_conversion_and_portable_roundtrip(source, tmp_path, template):
     assert styles.xpath("//*[local-name()='style' and @*[local-name()='styleId']='StringTok']//*[local-name()='color']")
     assert doc.xpath("//*[local-name()='tblHeader']")
     spec = next(t for t in core.list_templates() if t["id"] == template)
-    assert Document(word).styles["Normal"].element.rPr.rFonts.get(qn("w:eastAsia")) == spec["body_font"]
+    expected_font = core.available_font(["仿宋_GB2312", "仿宋"]) if template == "official" else spec["body_font"]
+    assert Document(word).styles["Normal"].element.rPr.rFonts.get(qn("w:eastAsia")) == expected_font
     assert "a|b" in "".join(doc.xpath("//*[local-name()='t']/text()"))
     assert Document(word).tables[0].cell(1, 1).text == "−0.50%"
     assert Document(word).tables[0].cell(1, 0).paragraphs[0].runs[0].bold

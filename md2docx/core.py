@@ -25,6 +25,8 @@ from docx.shared import Cm, Pt, RGBColor
 from lxml import etree
 from PIL import Image
 
+from .layouts import available_font, layout_document, prepare, set_font, style_reference
+
 READER = "markdown+tex_math_dollars+footnotes+pipe_tables+implicit_figures-raw_html-raw_tex"
 MAX_MARKDOWN = 2 * 1024 * 1024
 MAX_ASSETS = 25 * 1024 * 1024
@@ -145,6 +147,7 @@ def walk(value):
 
 
 def font(style, east_asia: str, size: float | None = None):
+    set_font(style, east_asia, size or 12)
     style.font.name = "Times New Roman"
     style.element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), east_asia)
     if size:
@@ -164,6 +167,10 @@ def create_reference(target: Path, template: dict, work: Path):
         font(style, template["body_font"], template["size"])
         style.paragraph_format.line_spacing = template["line_spacing"]
         style.paragraph_format.space_after = Pt(6 if template["id"] != "official" else 0)
+        for name in ("kinsoku", "wordWrap"):
+            option = OxmlElement(f"w:{name}")
+            option.set(qn("w:val"), "true")
+            style.element.get_or_add_pPr().append(option)
     for index in range(1, 7):
         style = doc.styles[f"Heading {index}"]
         font(style, template["heading_font"], max(template["size"], 20 - index * 2))
@@ -184,10 +191,11 @@ def create_reference(target: Path, template: dict, work: Path):
     shade = OxmlElement("w:shd")
     shade.set(qn("w:fill"), "F3F5F7")
     code_pr.append(shade)
+    style_reference(doc, template)
     doc.save(target)
 
 
-def finish_docx(path: Path, template: dict | None):
+def finish_docx(path: Path, template: dict | None, metadata=None, depth=0):
     doc = Document(path)
     width = min(s.page_width - s.left_margin - s.right_margin for s in doc.sections)
     for table in doc.tables:
@@ -213,6 +221,10 @@ def finish_docx(path: Path, template: dict | None):
             for i, row in enumerate(table.rows):
                 for cell in row.cells:
                     if i == 0:
+                        if template["id"] == "report":
+                            shade = OxmlElement("w:shd")
+                            shade.set(qn("w:fill"), "E3EDF5")
+                            cell._tc.get_or_add_tcPr().append(shade)
                         cell_borders = OxmlElement("w:tcBorders")
                         bottom = OxmlElement("w:bottom")
                         bottom.set(qn("w:val"), "single")
@@ -234,6 +246,7 @@ def finish_docx(path: Path, template: dict | None):
             shape.height = int(shape.height * width / shape.width)
             shape.width = width
     if template:
+        layout_document(doc, template, metadata or {}, depth)
         for paragraph in doc.paragraphs:
             if paragraph._p.xpath(".//w:drawing"):
                 paragraph.alignment = 1
@@ -295,6 +308,13 @@ def markdown_to_docx(
     selected = next((t for t in list_templates() if t["id"] == template), None)
     if selected is None:
         raise ConversionError("UNKNOWN_TEMPLATE", f"Unknown template: {template}", "template")
+    selected = dict(selected)
+    if template == "official" and not reference_docx:
+        for key, candidates in (("body_font", ["仿宋_GB2312", "仿宋"]),
+                                ("title_font", ["方正小标宋简体", "方正小标宋_GBK", "华文中宋", "宋体"])):
+            selected[key] = available_font(candidates)
+            if selected[key] != candidates[0]:
+                warnings.append({"code": "FONT_FALLBACK", "message": f"{candidates[0]} -> {selected[key]}"})
     if reference_docx:
         reference = Path(reference_docx).resolve()
         if not reference.is_file():
@@ -305,6 +325,7 @@ def markdown_to_docx(
         ast_text, info = pandoc(["-f", READER, "-t", "json"], work, markdown)
         warnings.extend(info)
         ast = json.loads(ast_text)
+        metadata = prepare(ast, template) if not reference_docx else {}
         # Metadata is content, never a way to inject Pandoc file/options settings.
         for key in ("bibliography", "csl", "include-before", "include-after", "header-includes", "reference-doc", "toc", "numbersections"):
             ast["meta"].pop(key, None)
@@ -374,11 +395,11 @@ def markdown_to_docx(
                 "--highlight-style=pygments", "--resource-path", str(resource_dir), "-o", str(target)]
         if depth:
             args += ["--toc", f"--toc-depth={depth}", "-M", "toc-title=目录"]
-        if number_sections:
+        if number_sections and (reference_docx or template != "academic"):
             args.append("--number-sections")
         _, info = pandoc(args, work, json.dumps(ast, ensure_ascii=False))
         warnings.extend(info)
-        finish_docx(target, None if reference_docx else selected)
+        finish_docx(target, None if reference_docx else selected, metadata, depth)
         with zipfile.ZipFile(target) as archive:
             xml = etree.fromstring(archive.read("word/document.xml"), XML)
             actual_math = len(xml.xpath("//*[local-name()='oMath']"))
