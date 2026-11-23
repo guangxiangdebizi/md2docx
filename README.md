@@ -6,17 +6,21 @@
 
 ## 四套模板的真实效果
 
-以下是**同一份原稿**的真实 Word 页面：Microsoft Word 16 COM 导出 PDF，再转 PNG。截图未重绘。示例数据在原稿中标明。
+四套模板分别使用小论文、季度总结、安全检查通知和产品说明。以下每列展示前两页，由 Microsoft Word 16 COM 更新目录、导出 PDF，再转 PNG；截图未重绘，示例数据在原稿中标明。
 
-| 学术论文：宋体正文、黑体标题、三线表 | 工作报告：紧凑正文、蓝色标题 |
+| 学术论文：摘要、分级编号、三线表 | 工作报告：封面、独立目录、主题色 |
 |---|---|
 | [下载 Word](docs/examples/academic.docx) | [下载 Word](docs/examples/report.docx) |
 | ![学术论文 Word 实际渲染](docs/academic-page-1.png) | ![工作报告 Word 实际渲染](docs/report-page-1.png) |
+| ![学术论文第二页](docs/academic-page-2.png) | ![工作报告第二页](docs/report-page-2.png) |
+| [论文原稿](docs/examples/academic.md) | [报告原稿](docs/examples/report.md) |
 
-| 公文：仿宋 GB2312 正文、公文页边距 | 简洁通用：黑白、紧凑 |
+| 公文：红色机关标志、仿宋、外侧页码 | 简洁通用：无衬线、宽行距 |
 |---|---|
 | [下载 Word](docs/examples/official.docx) | [下载 Word](docs/examples/simple.docx) |
 | ![公文 Word 实际渲染](docs/official-page-1.png) | ![简洁通用 Word 实际渲染](docs/simple-page-1.png) |
+| ![公文第二页](docs/official-page-2.png) | ![简洁通用第二页](docs/simple-page-2.png) |
+| [公文原稿](docs/examples/official.md) | [产品说明原稿](docs/examples/simple.md) |
 
 ## 安装与命令行
 
@@ -164,12 +168,28 @@ asyncio.run(main())
 
 | ID | 默认目录 | 正文 / 页边距（上、下、左、右，cm） |
 |---|---:|---|
-| `academic` | 3 级 | 宋体 12pt、1.5 倍行距；2.54、2.54、3、3；黑体标题、三线表、图表题注。 |
-| `report` | 关闭 | 微软雅黑 11pt；2.3、2.3、2.5、2.5；彩色标题、网格表。 |
-| `official` | 关闭 | 仿宋_GB2312 16pt；3.7、3.5、2.8、2.6；黑体标题。 |
-| `simple` | 关闭 | 宋体 11pt；各 2.54；紧凑黑白样式。 |
+| `academic` | 关闭 | 宋体 12pt、1.5 倍行距；2.54、2.54、3、3；1 / 1.1 / 1.1.1 标题、三线表、图表自动编号、参考文献悬挂缩进。 |
+| `report` | 3 级 | 微软雅黑 11pt；2.3、2.3、2.5、2.5；封面、目录独立成页，标题下划线、表头底纹、报告名页眉。 |
+| `official` | 关闭 | 仿宋_GB2312 16pt（回退仿宋）、固定 28.35pt 行距，约 28 字 × 22 行；3.7、3.5、2.8、2.6；22pt 小标宋标题，回退华文中宋或宋体加粗；奇偶页外侧宋体 14pt 页码。 |
+| `simple` | 关闭 | 微软雅黑 11pt、1.5 倍行距；各 2.54；黑白无衬线样式。 |
 
-图题写作 `![图 1：说明](loss.png)`，表题写在表格后的独立行 `: 表 1：说明`。使用 `$...$` / `$$...$$` 生成可编辑 OMML 公式，带语言标记的围栏代码保留语法高亮和竖线，`[^1]` 生成 Word 脚注。目录为 Word 域，打开后按 Ctrl+A、F9 更新。
+内置模板通过 YAML front matter 传入文档信息。`title` 为文档题目，不需要再写一遍同名一级标题。报告使用 `title` 生成封面；`toc_depth=0` 可关闭目录。
+
+```yaml
+---
+title: 关于开展2026年冬季安全生产检查的通知
+issuing_authority: 青禾园区管理委员会文件
+document_number: 青园管〔2026〕18号
+signature: 青禾园区管理委员会
+date: 2026年11月23日
+---
+```
+
+公文正文用 `# 一、总体要求`、`## （一）检查范围`、`### 1. 建立台账` 分别对应黑体、楷体、仿宋加粗，均为 16pt。机关标志、发文字号、落款和日期均可省略。Windows 自动检查公文字体，回退时返回 `FONT_FALLBACK`；其他系统使用仿宋与宋体加粗回退。
+
+学术元数据使用 `author`、`affiliation`、`abstract`、`keywords`；摘要和关键词为 10.5pt 楷体。报告使用 `organization`、`date`。完整写法见上面的四份原稿。
+
+图题写作 `![说明](loss.png)`，表题写在表格后的独立行 `: 说明`。学术模板分别自动添加「图 1」「表 1」，其余模板保留原题注。使用 `$...$` / `$$...$$` 生成可编辑 OMML 公式，带语言标记的围栏代码保留语法高亮和竖线，`[^1]` 生成 Word 脚注。目录为 Word 域，打开后按 Ctrl+A、F9 更新。
 
 自带 `reference_docx` 时，以参考文件的字体、标题色、页边距、页眉和表格样式为准；只处理跨页表头、图片限宽和域更新标记。它是样式参考，不负责填充封面或占位符。
 

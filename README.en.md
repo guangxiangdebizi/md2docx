@@ -4,19 +4,23 @@ Portable image ZIPs, CLI, optional desktop GUI, stdio and HTTP MCP; no model, AP
 
 [简体中文](README.md) · [Source Markdown](docs/examples/sample.md) · [Image](docs/examples/loss.png) · [Round-trip ZIP](docs/examples/roundtrip.zip)
 
-## Real Word output: four templates, one source
+## Real Word output: four genres
 
-These are actual Word pages exported through Microsoft Word 16 COM to PDF and then rendered as PNG. The source explicitly labels its example data.
+Each template has a Chinese genre-specific source: a short paper, quarterly report, official notice or product guide. Both opening pages are real Word 16 COM exports through PDF to PNG. Example data is labeled in the sources.
 
-| Academic: Song body, Hei headings, three-line tables | Report: compact body, blue headings |
+| Academic: abstract, numbered headings, three-line tables | Report: cover, separate TOC, theme accents |
 |---|---|
 | [Download Word](docs/examples/academic.docx) | [Download Word](docs/examples/report.docx) |
 | ![Academic Word page](docs/academic-page-1.png) | ![Report Word page](docs/report-page-1.png) |
+| ![Academic page two](docs/academic-page-2.png) | ![Report page two](docs/report-page-2.png) |
+| [Paper source](docs/examples/academic.md) | [Report source](docs/examples/report.md) |
 
-| Official: FangSong GB2312 body, official margins | Simple: compact monochrome |
+| Official: red authority masthead, FangSong, outer page numbers | Simple: sans-serif, generous spacing |
 |---|---|
 | [Download Word](docs/examples/official.docx) | [Download Word](docs/examples/simple.docx) |
 | ![Official Word page](docs/official-page-1.png) | ![Simple Word page](docs/simple-page-1.png) |
+| ![Official page two](docs/official-page-2.png) | ![Simple page two](docs/simple-page-2.png) |
+| [Notice source](docs/examples/official.md) | [Product guide source](docs/examples/simple.md) |
 
 ## Install and use
 
@@ -148,12 +152,18 @@ Export results include the applied `template`, input object `counts`, actual `ed
 
 | ID | Default TOC | Body / margins (top, bottom, left, right, cm) |
 |---|---:|---|
-| `academic` | 3 levels | Song 12pt, 1.5 spacing; 2.54, 2.54, 3, 3; Hei headings, three-line tables and captions. |
-| `report` | Off | Microsoft YaHei 11pt; 2.3, 2.3, 2.5, 2.5; colored headings and grid tables. |
-| `official` | Off | FangSong_GB2312 16pt; 3.7, 3.5, 2.8, 2.6; Hei headings. |
-| `simple` | Off | Song 11pt; 2.54 on all sides; compact monochrome. |
+| `academic` | Off | Song 12pt, 1.5 spacing; 2.54, 2.54, 3, 3; 1 / 1.1 / 1.1.1 headings, numbered captions, three-line tables and hanging references. |
+| `report` | 3 levels | Microsoft YaHei 11pt; 2.3, 2.3, 2.5, 2.5; cover, separate TOC, heading rules, shaded table headers, report-name header. |
+| `official` | Off | FangSong_GB2312 or FangSong 16pt, exact 28.35pt spacing (about 28 characters by 22 lines); 3.7, 3.5, 2.8, 2.6; 22pt title and outer 14pt Song page numbers. |
+| `simple` | Off | Microsoft YaHei 11pt, 1.5 spacing; 2.54 on all sides; monochrome sans-serif. |
 
-Use `![Figure 1: caption](loss.png)` for figure captions, a separate `: Table 1: caption` line after tables, `$...$` / `$$...$$` for editable OMML equations, language-tagged fenced code for highlighting, and `[^1]` for Word footnotes. Code pipes and blank lines remain intact. TOCs are Word fields: press Ctrl+A, F9 after opening.
+Supply a YAML front matter `title` for the document title; do not repeat it as a level-one heading. Report covers use `title`, `organization`, and `date`. Set `toc_depth=0` to disable the TOC.
+
+Official metadata supports optional `issuing_authority` (red masthead), `document_number`, `signature`, and `date`. Use `# 一、标题`, `## （一）标题`, and `### 1. 标题` for 16pt Hei, Kai and bold FangSong headings. Windows checks installed fonts: the title falls back from Fangzheng Xiaobiao Song to STZhongsong, then bold Song; body falls back to FangSong. Fallbacks produce `FONT_FALLBACK`. Other systems use FangSong and bold Song.
+
+Academic metadata supports `author`, `affiliation`, `abstract`, and `keywords`; abstract and keywords use 10.5pt Kai. See the four source links above for complete front matter examples.
+
+Use `![caption](loss.png)` for figure captions and a separate `: caption` line after tables. Academic output adds Chinese figure/table numbers automatically; other templates retain supplied captions. Use `$...$` / `$$...$$` for editable OMML equations, language-tagged fenced code for highlighting, and `[^1]` for Word footnotes. Code pipes and blank lines remain intact. TOCs are Word fields: press Ctrl+A, F9 after opening.
 
 A custom `reference_docx` keeps its fonts, heading colors, margins, header and table styles. Only repeating table headers, image width limits and field-update markers are applied. References supply styles, not mail-merge or cover placeholders.
 

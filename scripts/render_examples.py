@@ -34,21 +34,27 @@ def main():
     try:
         for template in list_templates():
             identifier = template["id"]
-            result = markdown_to_docx(input_path=str(examples / "sample.md"), template=identifier,
-                                      toc_depth=0, filename=f"{identifier}.docx")
+            result = markdown_to_docx(input_path=str(examples / f"{identifier}.md"), template=identifier,
+                                      filename=f"{identifier}.docx")
             target = examples / f"{identifier}.docx"
             shutil.copyfile(result["artifacts"]["word"]["path"], target)
             doc = word.Documents.Open(str(target), ReadOnly=False, AddToRecentFiles=False)
             try:
                 doc.Fields.Update()
+                for toc in doc.TablesOfContents:
+                    toc.Update()
                 doc.Repaginate()
+                doc.Save()
                 pdf = render_dir / f"{identifier}.pdf"
                 doc.ExportAsFixedFormat(str(pdf), 17)
             finally:
                 doc.Close(False)
             with pymupdf.open(pdf) as rendered:
                 pages = []
+                assert len(rendered) >= 2, f"{identifier}: example needs at least two pages"
                 for index, page in enumerate(rendered):
+                    if index >= 2:
+                        break
                     destination = root / "docs" / f"{identifier}-page-{index+1}.png"
                     page.get_pixmap(matrix=pymupdf.Matrix(1.25, 1.25)).save(destination)
                     pages.append(str(destination.relative_to(root)))
