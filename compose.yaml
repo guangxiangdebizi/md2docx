@@ -1,0 +1,19 @@
+services:
+  md2docx:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MCP_TRANSPORT: http
+      PORT: "8000"
+      INPUT_DIR: /app/input
+      OUTPUT_DIR: /app/output
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      CONVERSION_TIMEOUT: "60"
+      MAX_CONCURRENCY: "2"
+    volumes:
+      - ./input:/app/input:ro
+      - artifacts:/app/output
+
+volumes:
+  artifacts:

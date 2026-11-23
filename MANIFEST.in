@@ -1,0 +1,4 @@
+include README.en.md test.md requirements.txt requirements.lock uv.lock Dockerfile compose.yaml gui_converter.py
+recursive-include docs *.md *.png *.docx *.zip
+recursive-include tests *.py
+recursive-include scripts *.py
