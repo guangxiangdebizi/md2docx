@@ -31,4 +31,7 @@ Desktop.ini
 *.docx
 *.doc
 reference.docx
-docs/screenshot.png
+output/
+.pytest_cache/
+*.log
+!docs/examples/*.docx
