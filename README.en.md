@@ -193,7 +193,9 @@ pytest
 
 Tests use real Pandoc and official MCP Clients over stdio and HTTP, download and inspect actual DOCX / ZIP files, move extracted media to a new directory, and re-export them. They also cover missing images, encoding fallback, custom style preservation, timeout recovery, formula degradation and concurrent same-name files. No model or external service is required.
 
-On Windows with Word installed, run `pip install ".[preview]"` and `python scripts/render_examples.py`. Source, images, DOCX and reverse ZIP files are in `docs/examples/`; screenshots are in `docs/`; intermediate PDFs remain in ignored `output/render/`.
+Single newlines inside paragraphs are soft breaks: adjacent Chinese text joins directly, and English words receive one space. Explicit hard breaks (two trailing spaces or a backslash) and code-block newlines are preserved. Built-in templates use Word compatibility mode 15, enable East Asian line-breaking rules and hanging punctuation, and disable document-grid snapping. Custom templates retain their compatibility mode and layout settings.
+
+On Windows with Word installed, run `pip install ".[preview]"` and `python scripts/render_examples.py`. The script exports PDFs through Word, checks every page for forbidden line-start punctuation, and renders the first two pages of each template. Source, images, DOCX and reverse ZIP files are in `docs/examples/`; screenshots are in `docs/`; intermediate PDFs remain in ignored `output/render/`.
 
 ## Limitations
 

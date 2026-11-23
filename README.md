@@ -219,7 +219,9 @@ pytest
 
 测试使用真实 Pandoc、官方 MCP Client 的 stdio 和 HTTP 连接、真实 HTTP 下载、DOCX XML / 表格读回、ZIP 换目录后再次导出；同时验证缺图、编码、模板保留、超时恢复、公式降级和并发同名产物。无需模型或网络服务。
 
-Windows 上重建四套截图：安装 Word 后执行 `pip install ".[preview]"`，再运行 `python scripts/render_examples.py`。DOCX、原稿、图片和往返 ZIP 在 `docs/examples/`，PNG 在 `docs/`，中间 PDF 在忽略的 `output/render/`。
+段落内的单个换行按软换行处理：中文之间直接连接，英文之间保留一个空格；两个尾随空格或反斜杠指定的硬换行、代码块换行仍然保留。内置模板使用 Word 兼容模式 15，启用中文避头尾与标点溢出，并关闭文档网格吸附；自带模板保留其兼容模式和排版设置。
+
+Windows 上重建四套截图：安装 Word 后执行 `pip install ".[preview]"`，再运行 `python scripts/render_examples.py`。脚本通过 Word 导出 PDF，检查各页行首标点，再生成每套前两页截图。DOCX、原稿、图片和往返 ZIP 在 `docs/examples/`，PNG 在 `docs/`，中间 PDF 在忽略的 `output/render/`。
 
 ## 局限
 
